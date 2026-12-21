@@ -70,9 +70,9 @@ def solicitar_ubicacion(numero, texto):
             "action": {"name": "send_location"},
         },
     }
-
     respuesta = requests.post(url, headers=headers, json=datos, timeout=15)
-
+    if not respuesta.ok:
+        print("ERROR DE WHATSAPP:", respuesta.status_code, flush=True)
+        print("DETALLE DEL ERROR:", respuesta.text, flush=True)
     respuesta.raise_for_status()
-
     return respuesta.json()
