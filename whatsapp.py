@@ -66,7 +66,7 @@ def solicitar_ubicacion(numero, texto):
         "type": "interactive",
         "interactive": {
             "type": "location_request_message",
-            "body": {"type": "text", "text": texto},
+            "body": {"text": texto},
             "action": {"name": "send_location"},
         },
     }
