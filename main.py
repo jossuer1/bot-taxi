@@ -52,7 +52,6 @@ async def recibir_mensaje(request: Request):
 
     if not MODO_PRUEBA:
         if not validar_firma(cuerpo, firma):
-            enviar_mensaje(mensaje, respuesta)
             raise HTTPException(status_code=403, detail="Firma no valida")
 
     datos = await request.json()
@@ -76,5 +75,8 @@ async def recibir_mensaje(request: Request):
                     print(f"Tipo: {tipo}", flush=True)
                     print(f"Mensaje: {texto}", flush=True)
                     print(f"Respuesta: {respuesta}", flush=True)
+
+                    if not MODO_PRUEBA:
+                        enviar_mensaje(numero, respuesta)
 
     return {"status": "ok"}
