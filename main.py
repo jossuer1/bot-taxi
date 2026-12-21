@@ -1,6 +1,6 @@
 import os
 
-from whatsapp import enviar_mensaje
+from whatsapp import enviar_mensaje, solicitar_ubicacion
 from bot import generar_respuesta, enviar_menu
 
 from seguridad import validar_firma
@@ -112,20 +112,24 @@ async def recibir_mensaje(request: Request):
                                 "¡Perfecto! 🚕\n\n"
                                 "Paso 1 de 3\n"
                                 "Comparte tu ubicación de origen."
+                                "debemos recogerte"
                             )
+
+                            if not MODO_PRUEBA:
+                                solicitar_ubicacion(numero, respuesta)
 
                         elif boton_id == "cancelar":
 
                             eliminar_sesion(numero)
 
                             respuesta = "Solicitud cancelada."
+                            if not MODO_PRUEBA:
+                                enviar_mensaje(numero, "Solicitud cancelada.")
 
                         else:
+                            if not MODO_PRUEBA:
+                                enviar_mensaje(numero, "Opción no reconocida.")
 
-                            respuesta = "Opción no reconocida."
-
-                        if not MODO_PRUEBA:
-                            enviar_mensaje(numero, respuesta)
                 elif tipo == "location":
 
                     ubicacion = mensaje.get("location", {})
@@ -157,6 +161,9 @@ async def recibir_mensaje(request: Request):
                             "Paso 2 de 3\n"
                             "Ahora comparte la ubicación de tu destino."
                         )
+                        if not MODO_PRUEBA:
+                            solicitar_ubicacion(numero, respuesta)
+                        continue
 
                     elif sesion["estado"] == "esperando_destino":
 

@@ -51,3 +51,28 @@ def enviar_botones(numero, texto, botones):
     respuesta.raise_for_status()
 
     return respuesta.json()
+
+
+def solicitar_ubicacion(numero, texto):
+
+    url = f"https://graph.facebook.com/" f"{API_VERSION}/{PHONE_NUMBER_ID}/messages"
+
+    headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+
+    datos = {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": numero,
+        "type": "interactive",
+        "interactive": {
+            "type": "location_request_message",
+            "body": {"type": "text", "text": texto},
+            "action": {"name": "send_location"},
+        },
+    }
+
+    respuesta = requests.post(url, headers=headers, json=datos, timeout=15)
+
+    respuesta.raise_for_status()
+
+    return respuesta.json()
