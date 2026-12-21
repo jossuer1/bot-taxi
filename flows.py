@@ -48,6 +48,12 @@ def enviar_flow(numero, flow_token):
 
     respuesta = requests.post(url, headers=headers, json=datos, timeout=15)
 
+    if not respuesta.ok:
+        print("ERROR FLOW:", respuesta.status_code, flush=True)
+        print("DETALLE FLOW:", respuesta.text, flush=True)
+        print("FLOW_ID configurado:", bool(FLOW_ID), flush=True)
+        print("FLOW_MODE:", FLOW_MODE, flush=True)
+
     respuesta.raise_for_status()
 
     return respuesta.json()
