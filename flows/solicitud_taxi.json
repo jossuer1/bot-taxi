@@ -1,0 +1,119 @@
+{
+  "version": "7.1",
+  "screens": [
+    {
+      "id": "SOLICITUD_TAXI",
+      "title": "Datos del viaje",
+      "terminal": true,
+      "success": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "formulario_taxi",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "¡Ya casi estamos! 🚕"
+              },
+              {
+                "type": "TextBody",
+                "text": "Completa los siguientes datos para solicitar tu taxi."
+              },
+              {
+                "type": "TextBody",
+                "text": "✅ Ubicación de origen guardada\n✅ Ubicación de destino guardada"
+              },
+              {
+                "type": "TextInput",
+                "name": "nombre",
+                "label": "Nombre del pasajero",
+                "required": true,
+                "input-type": "text"
+              },
+              {
+                "type": "Dropdown",
+                "name": "pasajeros",
+                "label": "Número de pasajeros",
+                "required": true,
+                "data-source": [
+                  {
+                    "id": "1",
+                    "title": "1 pasajero"
+                  },
+                  {
+                    "id": "2",
+                    "title": "2 pasajeros"
+                  },
+                  {
+                    "id": "3",
+                    "title": "3 pasajeros"
+                  },
+                  {
+                    "id": "4",
+                    "title": "4 pasajeros"
+                  }
+                ]
+              },
+              {
+                "type": "TextArea",
+                "name": "referencia",
+                "label": "Referencia de recogida",
+                "required": false,
+                "helper-text": "Ej. Frente a la farmacia, casa azul."
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "equipaje",
+                "label": "¿Llevas equipaje?",
+                "required": true,
+                "data-source": [
+                  {
+                    "id": "si",
+                    "title": "Sí"
+                  },
+                  {
+                    "id": "no",
+                    "title": "No"
+                  }
+                ]
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "metodo_pago",
+                "label": "Método de pago",
+                "required": true,
+                "data-source": [
+                  {
+                    "id": "efectivo",
+                    "title": "Efectivo"
+                  },
+                  {
+                    "id": "transferencia",
+                    "title": "Transferencia bancaria"
+                  }
+                ]
+              },
+              {
+                "type": "Footer",
+                "label": "Confirmar solicitud",
+                "on-click-action": {
+                  "name": "complete",
+                  "payload": {
+                    "nombre": "${form.nombre}",
+                    "pasajeros": "${form.pasajeros}",
+                    "referencia": "${form.referencia}",
+                    "equipaje": "${form.equipaje}",
+                    "metodo_pago": "${form.metodo_pago}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
