@@ -1,5 +1,7 @@
 import os
 
+from flows import enviar_flow
+
 from whatsapp import enviar_mensaje, solicitar_ubicacion
 from bot import generar_respuesta, enviar_menu
 
@@ -170,6 +172,9 @@ async def recibir_mensaje(request: Request):
                         guardar_dato(numero, "destino", ubicacion)
 
                         actualizar_estado(numero, "esperando_formulario")
+                        if not MODO_PRUEBA:
+                            enviar_flow(numero, sesion["id_viaje"])
+                            continue
 
                         respuesta = (
                             "✅ Destino guardado correctamente.\n\n"
