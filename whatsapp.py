@@ -12,7 +12,7 @@ API_VERSION = os.getenv("GRAPH_API_VERSION")
 
 def enviar_mensaje(numero, texto):
 
-    url = {f"https://graph.facebook.com/" f"{API_VERSION}/{PHONE_NUMBER_ID}/messages"}
+    url = f"https://graph.facebook.com/" f"{API_VERSION}/{PHONE_NUMBER_ID}/messages"
 
     headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
 
@@ -20,7 +20,7 @@ def enviar_mensaje(numero, texto):
         "messaging_product": "whatsapp",
         "to": numero,
         "type": "text",
-        "texto": {"body": texto},
+        "text": {"body": texto},
     }
 
     respuesta = requests.post(url, headers=headers, json=datos, timeout=15)
