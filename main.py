@@ -1,7 +1,7 @@
 import os
 
 from whatsapp import enviar_mensaje
-from bot import generar_respuesta
+from bot import generar_respuesta,enviar_menu
 
 from seguridad import validar_firma
 from fastapi import HTTPException
@@ -66,17 +66,54 @@ async def recibir_mensaje(request: Request):
             for mensaje in mensajes:
                 numero = mensaje.get("from")
                 tipo = mensaje.get("type")
-
                 if tipo == "text":
+
                     texto = mensaje.get("text", {}).get("body", "")
-                    respuesta = generar_respuesta(texto)
+                    texto = texto.lower().strip()
 
-                    print(f"Cliente: {numero}", flush=True)
-                    print(f"Tipo: {tipo}", flush=True)
                     print(f"Mensaje: {texto}", flush=True)
-                    print(f"Respuesta: {respuesta}", flush=True)
 
-                    if not MODO_PRUEBA:
-                        enviar_mensaje(numero, respuesta)
+                    if texto in ["hola", "buenas", "inicio"]:
+
+                        if not MODO_PRUEBA:
+                            enviar_menu(numero)
+
+                    else:
+
+                        respuesta = generar_respuesta(texto)
+
+                        if not MODO_PRUEBA:
+                            enviar_mensaje(numero, respuesta)
+
+                elif tipo == "interactive":
+
+                    interactivo = mensaje.get("interactive", {})
+
+                    if interactivo.get("type") == "button_reply":
+
+                        boton = interactivo.get("button_reply", {})
+                        boton_id = boton.get("id")
+
+                        print(f"Boton seleccionado: {boton_id}", flush=True)
+
+                        if boton_id == "solicitar_taxi":
+
+                            respuesta = (
+                                "¡Perfecto! 🚕\n\n"
+                                "Comparte tu ubicación de origen."
+                            )
+
+                        elif boton_id == "cancelar":
+
+                            respuesta = "Solicitud cancelada."
+
+                        else:
+
+                            respuesta = "Opción no reconocida."
+
+                        if not MODO_PRUEBA:
+                            enviar_mensaje(numero, respuesta)
+
+                
 
     return {"status": "ok"}

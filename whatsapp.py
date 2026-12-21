@@ -28,3 +28,26 @@ def enviar_mensaje(numero, texto):
     respuesta.raise_for_status()  # Detecta errores HTTP
 
     return respuesta.json()
+
+
+def enviar_botones(numero, texto, botones):
+    url = f"https://graph.facebook.com/" f"{API_VERSION}/{PHONE_NUMBER_ID}/messages"
+
+    headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+
+    datos = {
+        "messaging_product": "whatsapp",
+        "to": numero,
+        "type": "interactive",
+        "interactive": {
+            "type": "button",
+            "body": {"text": texto},
+            "action": {"buttons": botones},
+        },
+    }
+
+    respuesta = requests.post(url, headers=headers, json=datos, timeout=15)
+
+    respuesta.raise_for_status()
+
+    return respuesta.json()
