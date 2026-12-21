@@ -1,10 +1,18 @@
 import os
 
 from whatsapp import enviar_mensaje
-from bot import generar_respuesta,enviar_menu
+from bot import generar_respuesta, enviar_menu
 
 from seguridad import validar_firma
 from fastapi import HTTPException
+
+from sesiones import (
+    crear_sesion,
+    obtener_sesion,
+    actualizar_estado,
+    guardar_dato,
+    eliminar_sesion,
+)
 
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
@@ -98,12 +106,17 @@ async def recibir_mensaje(request: Request):
 
                         if boton_id == "solicitar_taxi":
 
+                            crear_sesion(numero)
+
                             respuesta = (
                                 "¡Perfecto! 🚕\n\n"
+                                "Paso 1 de 3\n"
                                 "Comparte tu ubicación de origen."
                             )
 
                         elif boton_id == "cancelar":
+
+                            eliminar_sesion(numero)
 
                             respuesta = "Solicitud cancelada."
 
@@ -113,7 +126,55 @@ async def recibir_mensaje(request: Request):
 
                         if not MODO_PRUEBA:
                             enviar_mensaje(numero, respuesta)
+                elif tipo == "location":
 
-                
+                    ubicacion = mensaje.get("location", {})
+
+                    latitude = ubicacion.get("latitude")
+                    longitude = ubicacion.get("longitude")
+
+                    sesion = obtener_sesion(numero)
+
+                    if latitude is None or longitude is None:
+
+                        respuesta = "No se pudo obtener tu ubicación."
+
+                    elif sesion is None:
+
+                        respuesta = (
+                            "Primero debes solicitar un taxi. "
+                            "Escribe HOLA para iniciar."
+                        )
+
+                    elif sesion["estado"] == "esperando_origen":
+
+                        guardar_dato(numero, "origen", ubicacion)
+
+                        actualizar_estado(numero, "esperando_destino")
+
+                        respuesta = (
+                            "✅ Origen guardado correctamente.\n\n"
+                            "Paso 2 de 3\n"
+                            "Ahora comparte la ubicación de tu destino."
+                        )
+
+                    elif sesion["estado"] == "esperando_destino":
+
+                        guardar_dato(numero, "destino", ubicacion)
+
+                        actualizar_estado(numero, "esperando_formulario")
+
+                        respuesta = (
+                            "✅ Destino guardado correctamente.\n\n"
+                            "Paso 3 de 3\n"
+                            "Ahora completaremos los datos del viaje."
+                        )
+
+                    else:
+
+                        respuesta = "Ya tenemos las ubicaciones de tu viaje."
+
+                    if not MODO_PRUEBA:
+                        enviar_mensaje(numero, respuesta)
 
     return {"status": "ok"}
