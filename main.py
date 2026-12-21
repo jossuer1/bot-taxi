@@ -171,9 +171,11 @@ async def recibir_mensaje(request: Request):
 
                         guardar_dato(numero, "destino", ubicacion)
 
-                        actualizar_estado(numero, "esperando_formulario")
                         if not MODO_PRUEBA:
                             enviar_flow(numero, sesion["id_viaje"])
+
+                        actualizar_estado(numero, "esperando_formulario")
+                        if not MODO_PRUEBA:
                             continue
 
                         respuesta = (
